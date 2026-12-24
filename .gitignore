@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Node / Selenium artifacts
+node_modules/
+tests/selenium/screenshots/
+tests/selenium/videos/
+*.log
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Terraform / K8s local
+.terraform/
+*.tfstate*
+kubeconfig
+*.kubeconfig
+
+# Release ledger (generated at deployment time, sample committed as .sample)
+release-ledger.jsonl
+!**/*.sample
+
+# Blueprint extraction scratch
+blueprint.txt
