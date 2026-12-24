@@ -1,0 +1,10 @@
+---
+# Hybrid VM delivery (blueprint step 4a). Idempotent, serial rolling deploy:
+#   ansible-playbook ansible/deploy-vm.yml -e image_ref=<digest-ref> -e commit=<sha>
+- name: Rolling deploy CanaryLoop to VM targets
+  hosts: canaryloop_vms
+  serial: 1
+  become: true
+  gather_facts: true
+  roles:
+    - deploy_service

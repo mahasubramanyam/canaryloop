@@ -1,0 +1,11 @@
+---
+# Shared deploy variables. Secrets belong in Ansible Vault, never here.
+image_ref: "canaryloop:local"      # overridden by Jenkins -e image_ref=...
+commit: "local"                    # overridden by Jenkins -e commit=...
+app_port: 5000
+deploy_user: canaryloop
+app_home: /opt/canaryloop
+service_name: canaryloop
+healthcheck_path: /healthz
+healthcheck_retries: 12
+healthcheck_delay: 5

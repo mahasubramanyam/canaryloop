@@ -1,0 +1,18 @@
+[Unit]
+Description=CanaryLoop release orchestration service
+After=network.target docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+User={{ deploy_user }}
+EnvironmentFile={{ app_home }}/.env
+ExecStartPre=-/usr/bin/docker rm -f {{ service_name }}
+ExecStart=/usr/bin/docker run --rm --name {{ service_name }} --env-file {{ app_home }}/.env -p {{ app_port }}:5000 {{ image_ref }}
+ExecStop=/usr/bin/docker stop {{ service_name }}
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

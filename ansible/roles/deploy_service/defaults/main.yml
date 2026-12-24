@@ -1,0 +1,11 @@
+---
+image_ref: "canaryloop:local"
+commit: "local"
+app_port: 5000
+deploy_user: canaryloop
+app_home: /opt/canaryloop
+service_name: canaryloop
+healthcheck_path: /healthz
+healthcheck_retries: 12
+healthcheck_delay: 5
+app_env_extra: {}
