@@ -1,0 +1,42 @@
+# Prometheus alert rules for the canary analysis gates + SLO burn-rate.
+# The AnalysisTemplate (k8s/base/analysis-template.yaml) queries the same
+# signals at rollout time; these rules page when they breach in steady state.
+groups:
+  - name: canaryloop
+    rules:
+      - alert: CanaryLoopHighErrorRate
+        expr: |
+          sum(rate(canaryloop_http_requests_total{status=~"5.."}[5m]))
+          /
+          sum(rate(canaryloop_http_requests_total[5m])) > 0.05
+        for: 2m
+        labels:
+          severity: page
+          service: canaryloop
+        annotations:
+          summary: "CanaryLoop error rate above 5% for 2m"
+          description: "5xx ratio is breaching the canary gate — check the active rollout and consider rollback (scripts/rollback.sh)."
+          runbook: "https://github.com/YOUR-ORG/canaryloop/blob/main/docs/rollback-and-ledger.md"
+
+      - alert: CanaryLoopHighLatencyP95
+        expr: |
+          histogram_quantile(0.95,
+            sum(rate(canaryloop_http_request_duration_seconds_bucket[5m])) by (le)) > 2.0
+        for: 5m
+        labels:
+          severity: page
+          service: canaryloop
+        annotations:
+          summary: "CanaryLoop p95 latency above 2s"
+          description: "p95 latency is breaching the canary gate."
+          runbook: "https://github.com/YOUR-ORG/canaryloop/blob/main/docs/rollback-and-ledger.md"
+
+      - alert: CanaryLoopDown
+        expr: up{job="canaryloop"} == 0
+        for: 1m
+        labels:
+          severity: page
+          service: canaryloop
+        annotations:
+          summary: "CanaryLoop target down"
+          description: "Prometheus cannot scrape /metrics — check pods and readiness probes."

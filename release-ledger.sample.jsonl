@@ -1,0 +1,3 @@
+{"ts":"2026-12-25T03:46:00Z","event":"promoted","image":"ghcr.io/canaryloop/canaryloop@sha256:deadbeef...","commit":"abc1234","env":"prod"}
+{"ts":"2026-12-25T03:52:00Z","event":"canary-failed","image":"ghcr.io/canaryloop/canaryloop@sha256:deadbeef...","commit":"abc1234","env":"prod"}
+{"ts":"2026-12-25T03:52:30Z","event":"rolled-back","image":"ghcr.io/canaryloop/canaryloop@sha256:previous...","commit":"def5678","env":"prod"}

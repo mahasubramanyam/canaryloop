@@ -1,0 +1,76 @@
+# Kyverno admission policies (blueprint step 5): non-root, resource limits,
+# approved registry only, no host namespaces. Deny (not warn) in prod.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-nonroot-and-limits
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: require-run-as-nonroot
+      match:
+        any:
+          - resources:
+              kinds: ["Pod", "Rollout"]
+      validate:
+        message: "Containers must run as non-root (runAsNonRoot: true, runAsUser != 0)."
+        deny:
+          conditions:
+            any:
+              - key: "{{ request.object.spec.template.spec.containers[0].securityContext.runAsNonRoot || 'false' }}"
+                operator: NotEquals
+                value: "true"
+              - key: "{{ request.object.spec.template.spec.containers[0].securityContext.runAsUser || 0 }}"
+                operator: Equals
+                value: 0
+    - name: require-resource-limits
+      match:
+        any:
+          - resources:
+              kinds: ["Pod", "Rollout"]
+      validate:
+        message: "Every container must set CPU/memory requests and limits."
+        pattern:
+          spec:
+            template:
+              spec:
+                containers:
+                  - (resources):
+                      requests:
+                        cpu: "?*"
+                        memory: "?*"
+                      limits:
+                        cpu: "?*"
+                        memory: "?*"
+    - name: approved-registry-only
+      match:
+        any:
+          - resources:
+              kinds: ["Pod", "Rollout"]
+      validate:
+        message: "Images must come from an approved registry."
+        pattern:
+          spec:
+            template:
+              spec:
+                containers:
+                  - image: "ghcr.io/canaryloop/*"
+    - name: forbid-host-namespaces
+      match:
+        any:
+          - resources:
+              kinds: ["Pod", "Rollout"]
+      validate:
+        message: "Host namespaces and privileged containers are forbidden."
+        pattern:
+          spec:
+            template:
+              spec:
+                hostNetwork: false
+                hostPID: false
+                hostIPC: false
+                containers:
+                  - securityContext:
+                      allowPrivilegeEscalation: false
+                      privileged: false
