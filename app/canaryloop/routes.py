@@ -22,30 +22,8 @@ def _observe(response):
     return response
 
 
-@bp.get("/__debug_path")
-def debug_path():
-    """Diagnostic: shows exactly which path/URL Flask received."""
-    return jsonify(path=request.path, full_path=request.full_path, script_root=request.script_root)
-
-
-def _recovered_path():
-    """Original URL path, from headers Vercel forwards on rewrites."""
-    for key in ("HTTP_X_ORIGINAL_URL", "HTTP_X_REWRITE_URL", "HTTP_X_FORWARDED_URI"):
-        raw = (request.environ.get(key) or "").split("?", 1)[0].strip()
-        if raw:
-            return raw if raw.startswith("/") else "/" + raw
-    return None
-
-
 @bp.get("/")
 def index():
-    # Vercel fallback: if the original path was collapsed to the function
-    # file, recover it from forwarded headers and re-dispatch.
-    recovered = _recovered_path()
-    if recovered and recovered not in ("/", "/api/index.py", "/api/index"):
-        from flask import redirect
-
-        return redirect(recovered, code=307)
     return render_template("index.html", items=store.list_items())
 
 
