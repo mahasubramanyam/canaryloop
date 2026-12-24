@@ -1,0 +1,12 @@
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+body { margin: 2rem auto; max-width: 44rem; padding: 0 1rem; }
+header .tagline { opacity: .75; margin-top: -.5rem; }
+.version { font-family: ui-monospace, monospace; opacity: .8; }
+#item-list { list-style: none; padding: 0; }
+#item-list li { display: flex; gap: 1rem; align-items: center; padding: .5rem 0; border-bottom: 1px solid #8884; }
+.channel { font-size: .8rem; padding: .1rem .5rem; border: 1px solid #8888; border-radius: 1rem; text-transform: uppercase; }
+.delete-btn { margin-left: auto; }
+form { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; margin-top: 1.5rem; }
+form label { font-size: .85rem; }
+#form-error { color: #c00; }
+footer { margin-top: 2rem; font-size: .9rem; opacity: .8; }

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CanaryLoop — Release Orchestration</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  <header>
+    <h1>🐤 CanaryLoop</h1>
+    <p class="tagline">Autonomous Release Orchestration Platform — Project 1</p>
+    <p class="version" data-testid="version">v{{ config.VERSION }} · {{ config.COMMIT }}</p>
+  </header>
+
+  <main>
+    <section aria-labelledby="items-heading">
+      <h2 id="items-heading">Release items</h2>
+      <ul id="item-list">
+        {% for item in items %}
+        <li data-testid="item" data-id="{{ item.id }}">
+          <span class="name">{{ item.name }}</span>
+          <span class="channel">{{ item.channel }}</span>
+          <button type="button" class="delete-btn" data-delete="{{ item.id }}">Delete</button>
+        </li>
+        {% else %}
+        <li class="empty">No items yet.</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <form id="add-form">
+      <label for="item-name">New item name</label>
+      <input id="item-name" name="name" required placeholder="e.g. canary-checkout">
+      <label for="item-channel">Channel</label>
+      <select id="item-channel" name="channel">
+        <option>stable</option>
+        <option>beta</option>
+        <option>canary</option>
+      </select>
+      <button type="submit" id="add-btn">Add item</button>
+    </form>
+    <p id="form-error" role="alert" hidden></p>
+  </main>
+
+  <footer>
+    <a href="/healthz">/healthz</a> · <a href="/metrics">/metrics</a> · <a href="/version">/version</a>
+  </footer>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
