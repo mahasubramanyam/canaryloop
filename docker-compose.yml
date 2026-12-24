@@ -1,0 +1,42 @@
+# Local demo stack: CanaryLoop app + (optional) Prometheus/Grafana for Project 6 later.
+#   docker compose up --build
+# Healthy canary:  docker compose up canaryloop
+# Broken canary:   CANARYLOOP_SIMULATE_ERROR_RATE=1.0 docker compose up canaryloop
+services:
+  canaryloop:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: canaryloop:${CANARYLOOP_COMMIT:-local}
+    container_name: canaryloop
+    ports:
+      - "5000:5000"
+    environment:
+      CANARYLOOP_VERSION: "${CANARYLOOP_VERSION:-0.1.0}"
+      CANARYLOOP_COMMIT: "${CANARYLOOP_COMMIT:-local}"
+      CANARYLOOP_ENV: local
+      CANARYLOOP_SIMULATE_ERROR_RATE: "${CANARYLOOP_SIMULATE_ERROR_RATE:-0}"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/healthz', timeout=2)"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  # Ephemeral staging target used by the Selenium gate in CI (same image).
+  staging:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: canaryloop:${CANARYLOOP_COMMIT:-local}
+    container_name: canaryloop-staging
+    ports:
+      - "5001:5000"
+    environment:
+      CANARYLOOP_ENV: staging
+    profiles: ["staging"]

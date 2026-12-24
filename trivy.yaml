@@ -1,0 +1,6 @@
+# Trivy image scan config (Step 2: scan layers for CVEs/secrets).
+# Jenkins runs: trivy image --config trivy.yaml --exit-code 1 $IMAGE
+severity: [CRITICAL, HIGH]
+ignore-unfixed: true
+scanners: [vuln, secret, config]
+skip-dirs: [/usr/local/lib/python*/site-packages/pip*]
