@@ -22,6 +22,12 @@ def _observe(response):
     return response
 
 
+@bp.get("/__debug_path")
+def debug_path():
+    """Diagnostic: shows exactly which path/URL Flask received (Vercel routing check)."""
+    return jsonify(path=request.path, full_path=request.full_path, script_root=request.script_root)
+
+
 @bp.get("/")
 def index():
     return render_template("index.html", items=store.list_items())
