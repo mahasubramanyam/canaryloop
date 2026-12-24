@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: canaryloop
+resources:
+  - rollout.yaml
+  - service.yaml
+  - analysis-template.yaml
+  - hpa.yaml
+images:
+  - name: canaryloop
+    newName: ghcr.io/canaryloop/canaryloop
+    newTag: "local"
+commonLabels:
+  app.kubernetes.io/name: canaryloop
+  app.kubernetes.io/part-of: canaryloop

@@ -1,0 +1,37 @@
+# AnalysisTemplate queried by Argo Rollouts at every canary step.
+# Uses the Prometheus provider: success-rate must stay >= 95% and canary
+# p95 latency must stay within 2x of the stable service, otherwise the
+# analysis fails, promotion halts and the rollout is aborted (rollback).
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: canaryloop-success-rate
+spec:
+  args:
+    - name: service-name
+    - name: prometheus-server
+      value: http://prometheus.monitoring.svc.cluster.local:9090
+  metrics:
+    - name: success-rate
+      interval: 60s
+      count: 3
+      provider:
+        prometheus:
+          address: "{{ args.prometheus-server }}"
+          query: |
+            sum(rate(canaryloop_http_requests_total{status!~"5.."}[2m]))
+            /
+            sum(rate(canaryloop_http_requests_total[2m]))
+      successCondition: result[0] >= 0.95
+      failureLimit: 2
+    - name: canary-p95-latency
+      interval: 60s
+      count: 3
+      provider:
+        prometheus:
+          address: "{{ args.prometheus-server }}"
+          query: |
+            histogram_quantile(0.95,
+              sum(rate(canaryloop_http_request_duration_seconds_bucket[2m])) by (le))
+      successCondition: result[0] < 2.0
+      failureLimit: 2

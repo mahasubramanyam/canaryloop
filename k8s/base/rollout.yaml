@@ -1,0 +1,90 @@
+# Argo Rollout (crd.projectenk.io/v1alpha1) — progressive canary 10→30→60→100%.
+# Requires Argo Rollouts controller + metrics plugin (Prometheus) in the cluster.
+# Semantics: each step pauses for the AnalysisRun; a failed run aborts the
+# rollout and traffic stays on the stable ReplicaSet (automatic rollback).
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: canaryloop
+  labels:
+    app.kubernetes.io/name: canaryloop
+spec:
+  replicas: 3
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: canaryloop
+  template:
+    metadata:
+      labels:
+        app: canaryloop
+    spec:
+      containers:
+        - name: canaryloop
+          image: ghcr.io/canaryloop/canaryloop:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5000
+          env:
+            - name: CANARYLOOP_ENV
+              value: prod
+            - name: CANARYLOOP_SIMULATE_ERROR_RATE
+              value: "0"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 5000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 20
+  strategy:
+    canary:
+      steps:
+        - setWeight: 10
+        - pause: { duration: 60s }
+        - analysis:
+            templates:
+              - templateName: canaryloop-success-rate
+            args:
+              - name: service-name
+                value: canaryloop-canary
+        - setWeight: 30
+        - pause: { duration: 60s }
+        - analysis:
+            templates:
+              - templateName: canaryloop-success-rate
+            args:
+              - name: service-name
+                value: canaryloop-canary
+        - setWeight: 60
+        - pause: { duration: 60s }
+        - analysis:
+            templates:
+              - templateName: canaryloop-success-rate
+            args:
+              - name: service-name
+                value: canaryloop-canary
+        - setWeight: 100
+      canaryService: canaryloop-canary
+      stableService: canaryloop-stable
+      maxSurge: 1
+      maxUnavailable: 0

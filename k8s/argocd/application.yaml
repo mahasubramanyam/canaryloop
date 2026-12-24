@@ -1,0 +1,31 @@
+# ArgoCD Application — GitOps reconciliation (blueprint step 5).
+# ArgoCD watches this repo; any diff between git and cluster is synced back
+# to desired state. The image tag Jenkins commits is what gets deployed.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: canaryloop-prod
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/YOUR-ORG/canaryloop.git   # ← set to your repo
+    targetRevision: main
+    path: k8s/overlays/prod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: canaryloop
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    retry:
+      limit: 3
+      backoff:
+        duration: 5s
+        factor: 2

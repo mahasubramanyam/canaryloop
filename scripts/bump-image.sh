@@ -9,6 +9,7 @@ WORKDIR="${1:-.}"
 IMAGE_REF="${2:?usage: bump-image.sh <workdir> <image-ref>}"
 
 KUSTOMIZE="${WORKDIR}/k8s/overlays/prod/kustomization.yaml"
+[ -f "$KUSTOMIZE" ] || KUSTOMIZE="${WORKDIR}/k8s/prod/kustomization.yaml"
 [ -f "$KUSTOMIZE" ] || { echo "ERROR: $KUSTOMIZE not found" >&2; exit 1; }
 
 if command -v kustomize >/dev/null 2>&1; then

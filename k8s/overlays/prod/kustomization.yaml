@@ -1,0 +1,19 @@
+# Production overlay. The `images:` entry below is the SINGLE place Jenkins
+# updates (via scripts/bump-image.sh) — ArgoCD then reconciles the cluster.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: canaryloop
+resources:
+  - ../../base
+images:
+  - name: canaryloop
+    newName: ghcr.io/canaryloop/canaryloop
+    newTag: "local"
+patches:
+  - target:
+      kind: Rollout
+      name: canaryloop
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 3

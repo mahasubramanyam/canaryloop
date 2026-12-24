@@ -1,0 +1,44 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: canaryloop
+  annotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "5000"
+    prometheus.io/path: "/metrics"
+spec:
+  type: ClusterIP
+  selector:
+    app: canaryloop
+  ports:
+    - name: http
+      port: 80
+      targetPort: 5000
+---
+# Stable service — traffic that is known-good. Rollout promotes canary here on success.
+apiVersion: v1
+kind: Service
+metadata:
+  name: canaryloop-stable
+spec:
+  type: ClusterIP
+  selector:
+    app: canaryloop
+  ports:
+    - name: http
+      port: 80
+      targetPort: 5000
+---
+# Canary service — receives weighted traffic during progressive rollout.
+apiVersion: v1
+kind: Service
+metadata:
+  name: canaryloop-canary
+spec:
+  type: ClusterIP
+  selector:
+    app: canaryloop
+  ports:
+    - name: http
+      port: 80
+      targetPort: 5000
