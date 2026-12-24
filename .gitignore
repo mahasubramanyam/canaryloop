@@ -42,3 +42,5 @@ release-ledger.jsonl
 
 # Blueprint extraction scratch
 blueprint.txt
+
+.vercel
