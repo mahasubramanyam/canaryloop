@@ -1,19 +1,20 @@
-"""Vercel serverless entrypoint.
+"""Vercel serverless entrypoint (temporary routing diagnostic build)."""
 
-Vercel's Python runtime imports this module and calls `app` as a WSGI app
-for every request (see vercel.json rewrites). Reuses the exact same Flask
-application that runs under Docker/gunicorn locally — no code divergence.
-
-Note: the in-memory item store resets when the serverless instance recycles,
-which is fine for a live demo; production persistence belongs in a database.
-"""
-
+import json
 import os
 import sys
 
-# app/ contains the `canaryloop` package and `cli.py` (mirrors PYTHONPATH=/app in Docker)
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "app"))
 
 from canaryloop import create_app  # noqa: E402
 
-app = create_app()
+_flask_app = create_app()
+
+
+def app(environ, start_response):
+    # TEMP DEBUG: dump WSGI environ so we can see what path Vercel passes.
+    if environ.get("PATH_INFO", "").rstrip("/").endswith("__debug_path"):
+        body = json.dumps({k: str(v) for k, v in environ.items()}, indent=2).encode()
+        start_response("200 OK", [("Content-Type", "application/json")])
+        return [body]
+    return _flask_app(environ, start_response)
